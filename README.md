@@ -31,7 +31,9 @@ Toutes les données sont gratuites et sans compte.
 Remplissez quatre champs, puis cliquez sur **Run** :
 
 * **Workspace Directory** : le dossier où seront rangés les résultats.
-* **Nom de la zone** : par exemple « Parc national de Kahuzi-Biega ».
+* **Nom de la zone** : par exemple « Parc national de Kahuzi-Biega », « Nord-Kivu » ou « Territoire de Beni ».
+  Les fautes de frappe sont tolérées : « Kahuzi Biga » ou « Salonnga » sont retrouvés. Le nom officiel
+  trouvé est écrit dans le journal (Log) et sert de titre aux cartes.
 * **Année de fin** : de 2001 à 2024. L'analyse va de 2000 à cette année.
 * **Auteur des cartes** : votre nom ou celui de votre organisation.
 

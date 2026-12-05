@@ -6,8 +6,11 @@ Sources gratuites et sans compte :
 - biomasse : ESA CCI Biomass v7.0 (2020, 100 m)
 - sol : SoilGrids 2.0 (ISRIC), carbone organique 0 a 30 cm
 """
+import difflib
 import logging
 import math
+import re
+import unicodedata
 from pathlib import Path
 
 import geopandas as gpd
@@ -41,20 +44,97 @@ NOMS = {1: "Foret dense", 2: "Foret claire ou mosaique", 3: "Savane champs villa
 
 
 # ---------------------------------------------------------------- limite de la zone
+PROTEGES = {"national_park", "protected_area", "nature_reserve"}
+MOTS_PARC = {"parc", "park", "reserve", "aire", "protegee", "national", "nationale", "naturelle", "domaine", "chasse"}
+MOTS_ADMIN = {"province", "territoire", "ville", "district", "region", "commune", "secteur", "chefferie", "pays",
+              "departement", "county", "state"}
+GENERIQUES = MOTS_PARC | MOTS_ADMIN | {"des", "les", "the", "and", "aux"}
+
+
+def _simplifier(texte):
+    t = unicodedata.normalize("NFKD", texte.lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return [m for m in re.split(r"[^a-z0-9]+", t) if len(m) > 2]
+
+
+def _distinctifs(texte):
+    mots = _simplifier(texte)
+    return [m for m in mots if m not in GENERIQUES] or mots
+
+
+def _ressemblance(requete, candidat):
+    """Part des mots distinctifs tapes retrouves dans le nom candidat, en tolerant les fautes de frappe."""
+    q, c = _distinctifs(requete), _simplifier(candidat)
+    if not q or not c:
+        return 0.0
+    return sum(max(difflib.SequenceMatcher(None, m, n).ratio() for n in c) for m in q) / len(q)
+
+
+def _candidats(nom):
+    """Candidats OpenStreetMap : recherche exacte (Nominatim) et tolerante aux fautes (Photon)."""
+    cands = {}
+    try:
+        r = requests.get("https://nominatim.openstreetmap.org/search", headers=AGENT, timeout=60, params=dict(
+            q=nom, format="jsonv2", limit=10, namedetails=1))
+        r.raise_for_status()
+        for x in r.json():
+            if x.get("osm_type") in ("relation", "way"):
+                cle = x["osm_type"][0].upper() + str(x["osm_id"])
+                noms = x.get("namedetails") or {}
+                cands[cle] = dict(nom=noms.get("name:fr") or noms.get("name") or x.get("name", ""),
+                                  protege=x.get("type") in PROTEGES, admin=x.get("category") == "boundary")
+    except Exception as e:
+        LOGGER.warning("Recherche Nominatim impossible : %s", e)
+    court = " ".join(_distinctifs(nom))
+    recherches = [(nom, [("osm_tag", "boundary:national_park"), ("osm_tag", "boundary:protected_area"),
+                         ("osm_tag", "leisure:nature_reserve")]), (nom, [])]
+    if court and court != " ".join(_simplifier(nom)):
+        recherches.append((court, []))
+    for texte, filtres in recherches:
+        try:
+            r = requests.get("https://photon.komoot.io/api/", headers=AGENT, timeout=60,
+                             params=[("q", texte), ("limit", "6")] + filtres)
+            r.raise_for_status()
+            for f in r.json().get("features", []):
+                p = f["properties"]
+                if p.get("osm_type") in ("R", "W"):
+                    cle = p["osm_type"] + str(p["osm_id"])
+                    cands.setdefault(cle, dict(nom=p.get("name", ""), protege=p.get("osm_value") in PROTEGES,
+                                               admin=p.get("osm_key") == "boundary"))
+        except Exception as e:
+            LOGGER.warning("Recherche Photon impossible : %s", e)
+    return cands
+
+
 def chercher_limite(nom):
-    """Cherche la limite d'une zone (parc, province, territoire...) dans OpenStreetMap."""
-    r = requests.get("https://nominatim.openstreetmap.org/search", headers=AGENT, timeout=120, params=dict(
-        q=nom, format="jsonv2", polygon_geojson=1, addressdetails=1, limit=8))
-    r.raise_for_status()
-    for res in r.json():
-        g = res.get("geojson", {})
-        if g.get("type") in ("Polygon", "MultiPolygon"):
-            zone = gpd.GeoDataFrame({"nom": [nom]}, geometry=[shape(g)], crs="EPSG:4326")
-            pays = (res.get("address") or {}).get("country_code", "")
-            LOGGER.info("Limite trouvee dans OpenStreetMap : %s", res.get("display_name"))
-            return zone, pays
-    raise ValueError(f"Aucune limite trouvee pour '{nom}'. Essayez un nom plus precis "
-                     f"(ex. 'Parc national de Kahuzi-Biega') ou fournissez un fichier de limite.")
+    """Cherche la limite d'une zone (parc, province, territoire...) dans OpenStreetMap.
+
+    Tolere les fautes de frappe et les lettres oubliees. Renvoie (zone, code_pays, nom_officiel).
+    """
+    cands = _candidats(nom)
+    mots = set(_simplifier(nom))
+    bonus_parc = 0.2 if mots & MOTS_PARC else 0.05 if not mots & MOTS_ADMIN else 0.0
+    bonus_admin = 0.2 if mots & MOTS_ADMIN else 0.02
+    classes = sorted(cands.items(), key=lambda kv: _ressemblance(nom, kv[1]["nom"]) + bonus_parc * kv[1]["protege"]
+                     + bonus_admin * kv[1]["admin"], reverse=True)
+    for cle, c in classes[:5]:
+        if _ressemblance(nom, c["nom"]) < 0.75:
+            continue
+        r = requests.get("https://nominatim.openstreetmap.org/lookup", headers=AGENT, timeout=120, params=dict(
+            osm_ids=cle, format="jsonv2", polygon_geojson=1, addressdetails=1, namedetails=1))
+        r.raise_for_status()
+        res = r.json()
+        if not res or res[0].get("geojson", {}).get("type") not in ("Polygon", "MultiPolygon"):
+            continue
+        res = res[0]
+        noms = res.get("namedetails") or {}
+        officiel = noms.get("name:fr") or noms.get("name") or nom
+        zone = gpd.GeoDataFrame({"nom": [officiel]}, geometry=[shape(res["geojson"])], crs="EPSG:4326")
+        pays = (res.get("address") or {}).get("country_code", "")
+        LOGGER.info("Zone trouvee dans OpenStreetMap : %s (%s)", officiel, res.get("display_name"))
+        return zone, pays, officiel
+    raise ValueError(f"Aucune zone trouvee pour '{nom}'. Verifiez le nom (ex. 'Parc national de Kahuzi-Biega') "
+                     f"ou fournissez un fichier de limite.")
 
 
 def chercher_pays(code):

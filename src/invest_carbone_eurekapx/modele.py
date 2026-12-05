@@ -112,7 +112,7 @@ def execute(args):
         zone = gpd.read_file(args["limite_zone"]).to_crs("EPSG:4326")
         zone = gpd.GeoDataFrame({"nom": [nom]}, geometry=[zone.geometry.union_all()], crs="EPSG:4326")
     else:
-        zone, code_pays = donnees.chercher_limite(nom)
+        zone, code_pays, nom = donnees.chercher_limite(nom)
         pays = donnees.chercher_pays(code_pays)
     zone.to_file(don / "limite.geojson", driver="GeoJSON")
 
