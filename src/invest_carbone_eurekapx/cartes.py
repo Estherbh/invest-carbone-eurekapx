@@ -151,18 +151,28 @@ def graphique_annuel(csv, nom, auteur, date, sortie):
     return _enregistrer(fig, sortie)
 
 
-def carte_situation(limite, pays, nom, auteur, date, sortie):
+def carte_situation(zones, pays, titre, auteur, date, sortie):
+    """zones : liste de (GeoDataFrame, nom court) ; pays : contour(s) du ou des pays, ou None."""
+    import geopandas as gpd
+    tout = gpd.GeoDataFrame(geometry=[g.geometry.union_all() for g, _ in zones], crs="EPSG:4326")
+    fond = pays if pays is not None else tout
+    crs = fond.estimate_utm_crs()
     fig, ax = plt.subplots(figsize=(9, 9))
+    f = fond.to_crs(crs)
     if pays is not None:
-        crs = pays.estimate_utm_crs()
-        p = pays.to_crs(crs)
-        p.plot(ax=ax, color="#ece7da", edgecolor=ENCRE, linewidth=1.0)
-        titre = f"Situation : {nom}"
-        sous = f"{pays.iloc[0]['nom']}"
+        f.plot(ax=ax, color="#ece7da", edgecolor=ENCRE, linewidth=1.0)
+        sous = ", ".join(dict.fromkeys(pays["nom"].tolist()))
     else:
-        crs = limite.estimate_utm_crs()
-        titre, sous = f"Situation : {nom}", ""
-    z = limite.to_crs(crs)
-    z.plot(ax=ax, color=ORANGE, edgecolor=ENCRE, linewidth=0.8)
-    _habiller(ax, z if pays is None else p, titre, sous, auteur, date)
+        sous = ""
+    x0, y0, x1, y1 = f.total_bounds
+    for g, court in zones:
+        z = g.to_crs(crs)
+        z.plot(ax=ax, color=ORANGE, edgecolor=ENCRE, linewidth=0.8)
+        if len(zones) > 1:
+            c = z.geometry.union_all().representative_point()
+            dx = 0.12 * (x1 - x0) * (1 if c.x < (x0 + x1) / 2 else -1)
+            ax.annotate(court, xy=(c.x, c.y), xytext=(c.x - dx, c.y + 0.06 * (y1 - y0)), fontsize=12,
+                        fontweight="bold", color=ENCRE, ha="center",
+                        arrowprops=dict(arrowstyle="-", color=ENCRE, lw=0.9))
+    _habiller(ax, f, f"Situation : {titre}", sous, auteur, date)
     return _enregistrer(fig, sortie)

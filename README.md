@@ -28,13 +28,17 @@ Toutes les données sont gratuites et sans compte.
 
 ## Utiliser le plugin
 
-Remplissez quatre champs, puis cliquez sur **Run** :
+Remplissez ces champs, puis cliquez sur **Run** :
 
 * **Workspace Directory** : le dossier où seront rangés les résultats.
 * **Nom de la zone** : par exemple « Parc national de Kahuzi-Biega », « Nord-Kivu » ou « Territoire de Beni ».
   Les fautes de frappe sont tolérées : « Kahuzi Biga » ou « Salonnga » sont retrouvés. Le nom officiel
   trouvé est écrit dans le journal (Log) et sert de titre aux cartes.
-* **Année de fin** : de 2001 à 2024. L'analyse va de 2000 à cette année.
+  Pour comparer plusieurs zones dans un seul rapport, séparez-les par des virgules :
+  « Upemba, Salonga, Virunga » (5 zones au plus).
+* **Année de début** : de 2000 à 2023. Mettez 2000 pour la période la plus longue.
+* **Année de fin** : de 2001 à 2024, après l'année de début. Exemple : début 2022 et fin 2024 pour les
+  pertes de 2023 et 2024. Écrivez une seule année par case (« 2022 », pas « 2022 à 2024 »).
 * **Auteur des cartes** : votre nom ou celui de votre organisation.
 
 À la fin, le plugin crée tout seul un dossier **Carbone (nom de la zone)** dans vos Téléchargements, avec le

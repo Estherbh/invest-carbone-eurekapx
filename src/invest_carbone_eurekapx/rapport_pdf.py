@@ -130,37 +130,46 @@ class Page:
         plt.close(self.fig)
 
 
-def creer_pdf(chemin, r):
-    """r : dictionnaire de resultats prepare par modele.py."""
-    pied = f"{r['nom']} · Réalisation : {r['auteur']}, {r['date']}"
+def creer_pdf(chemin, c, zones):
+    """c : informations communes ; zones : une entree par zone (prepare par modele.py)."""
+    plusieurs = len(zones) > 1
+    pied = f"{c['titre']} · Réalisation : {c['auteur']}, {c['date']}"
     with PdfPages(chemin) as pdf:
         # 1. page de garde
         p = Page(pdf, fond=VERT_FONCE)
         p.y = 0.90
         p.surtitre("Rapport carbone", couleur="#f4a259")
-        p.titre(r["nom"], taille=30, couleur="white", largeur=26)
-        p.texte(f"Combien de carbone cette zone garde, et combien elle a perdu de {r['an0']} à {r['an1']}.",
-                taille=13, couleur=VERT_PALE, largeur=70)
+        p.titre(c["titre"], taille=30 if len(c["titre"]) < 60 else 22, couleur="white",
+                largeur=26 if len(c["titre"]) < 60 else 40)
+        p.texte(c["sous_titre"], taille=13, couleur=VERT_PALE, largeur=70)
         p.y -= 0.02
-        if r.get("situation"):
-            p.fig.patches.append(FancyBboxPatch((MX, 0.1), 1 - 2 * MX, p.y - 0.1, transform=p.fig.transFigure,
-                                                boxstyle="round,pad=0,rounding_size=0.012", facecolor=FOND,
-                                                edgecolor="none", zorder=-1))
-            p.y -= 0.02
-            p.image(r["situation"], x=MX + 0.03, largeur=1 - 2 * MX - 0.06, hauteur_max=p.y - 0.13)
+        p.fig.patches.append(FancyBboxPatch((MX, 0.1), 1 - 2 * MX, p.y - 0.1, transform=p.fig.transFigure,
+                                            boxstyle="round,pad=0,rounding_size=0.012", facecolor=FOND,
+                                            edgecolor="none", zorder=-1))
+        p.y -= 0.02
+        p.image(c["situation"], x=MX + 0.03, largeur=1 - 2 * MX - 0.06, hauteur_max=p.y - 0.13)
         p.fig.text(MX, 0.05, "Calcul : InVEST Carbon", fontsize=10, color=VERT_PALE)
-        p.fig.text(1 - MX, 0.05, f"{r['auteur']}, {r['date']}", fontsize=10, color=VERT_PALE, ha="right")
+        p.fig.text(1 - MX, 0.05, f"{c['auteur']}, {c['date']}", fontsize=10, color=VERT_PALE, ha="right")
         p.fin()
 
         # 2. l'essentiel
         p = Page(pdf)
         p.surtitre("L'essentiel")
         p.titre("Les chiffres clés")
-        p.tuiles([(r["f_s0"], f"millions de tonnes de carbone en {r['an0']}"),
-                  (r["f_perte"], f"millions de tonnes perdues de {r['an0']} à {r['an1']}"),
-                  (r["f_ha"], "hectares de forêt perdus")])
-        for s in r["essentiel"]:
-            p.texte(s)
+        p.tuiles([(c["f_s0"], f"millions de tonnes de carbone en {c['an0']}" + (" (toutes zones)" if plusieurs else "")),
+                  (c["f_perte"], f"millions de tonnes perdues de {c['an0']} à {c['an1']}"),
+                  (c["f_ha"], "hectares de forêt perdus")])
+        if plusieurs:
+            lignes = [[z["court"], z["f_s0"], z["f_s1"], z["f_perte"], z["f_part"], z["f_co2"]] for z in zones]
+            p.tableau(["Zone", f"Carbone {c['an0']}", f"Carbone {c['an1']}", "Perdu", "Part perdue",
+                       "CO₂ rejeté"], lignes, [0.17, 0.16, 0.16, 0.12, 0.12, 0.12])
+            p.texte("Chiffres en millions de tonnes, sauf la part perdue. Une tonne de carbone perdue rejette 3,67 tonnes de CO₂.", taille=9,
+                    couleur=ENCRE2)
+            for z in zones:
+                p.texte(f"{z['court']} : {z['retenir']}", puce=True)
+        else:
+            for s in zones[0]["essentiel"]:
+                p.texte(s)
         p.sous_titre("Comment lire les cartes")
         p.texte("Carte verte : le carbone gardé.", gras=True)
         p.barre_degrade(VERTS, MX, 0.4)
@@ -169,45 +178,62 @@ def creer_pdf(chemin, r):
                 "l'eau ou sont hors de la zone.")
         p.texte("Carte orange : le carbone perdu.", gras=True)
         p.barre_degrade(PERTES, MX, 0.4)
-        p.texte(f"Chaque point coloré est un endroit où la forêt a été coupée entre {r['an0']} et {r['an1']}. Plus "
+        p.texte(f"Chaque point coloré est un endroit où la forêt a été coupée entre {c['an0']} et {c['an1']}. Plus "
                 "il est rouge foncé, plus la perte de carbone est forte. Le gris clair est la zone restée en place.")
         p.texte("Chaque carte porte aussi une flèche du nord, une échelle en kilomètres, ses sources et son auteur.",
                 taille=9.5, couleur=ENCRE2)
         p.fin(pied)
 
-        # 3. carbone stocke
-        p = Page(pdf)
-        p.surtitre(r["nom"])
-        p.titre("Le carbone gardé")
-        p.image(r["carte_stock"], hauteur_max=0.55)
-        p.sous_titre("Ce que montre la carte")
-        for s in r["stock"]:
-            p.texte(s)
-        p.fin(pied)
+        # 3. deux pages par zone
+        for z in zones:
+            p = Page(pdf)
+            p.surtitre(z["nom"])
+            p.titre(z["nom"] if plusieurs else "Le carbone gardé")
+            if plusieurs:
+                p.tuiles([(z["f_s0"], f"millions de tonnes de carbone en {c['an0']}"),
+                          (z["f_perte"], f"millions de tonnes perdues de {c['an0']} à {c['an1']}"),
+                          (z["f_ha"], "hectares de forêt perdus")])
+            p.image(z["carte_stock"], hauteur_max=0.47 if plusieurs else 0.55)
+            p.sous_titre("Ce que montre la carte")
+            for s in z["stock"]:
+                p.texte(s)
+            p.fin(pied)
 
-        # 4. pertes
-        p = Page(pdf)
-        p.surtitre(r["nom"])
-        p.titre("Où et quand la forêt a été coupée")
-        p.image(r["carte_pertes"], hauteur_max=0.38)
-        p.image(r["graphique"], hauteur_max=0.17)
-        for s in r["pertes"]:
-            p.texte(s)
-        p.encadre("À retenir", r["retenir"])
-        p.fin(pied)
+            p = Page(pdf)
+            p.surtitre(z["nom"])
+            p.titre("Où et quand la forêt a été coupée")
+            p.image(z["carte_pertes"], hauteur_max=0.38)
+            p.image(z["graphique"], hauteur_max=0.17)
+            for s in z["pertes"]:
+                p.texte(s)
+            p.encadre("À retenir", z["retenir"])
+            p.fin(pied)
 
-        # 5. classes
+        # 4. classes
         p = Page(pdf)
         p.surtitre("Méthode")
         p.titre("Comment le terrain a été classé")
-        p.texte(f"Chaque carré de 30 mètres de la zone a été rangé dans une des six classes ci-dessous. La règle est "
-                f"simple : on regarde quelle part du sol les arbres couvraient en {r['an0']} (satellite Landsat, "
-                f"données Hansen), puis si la forêt a été coupée ensuite.")
+        p.texte(f"Chaque carré de 30 mètres a été rangé dans une des six classes ci-dessous. La règle est simple : "
+                f"on regarde quelle part du sol les arbres couvraient en 2000 (satellite Landsat, données "
+                f"Hansen), puis si la forêt a été coupée ensuite.")
         p.texte("Le carbone par hectare de chaque classe (arbres, racines, bois mort et sol réunis) a été mesuré "
-                "dans la zone elle-même, à partir des cartes satellites de la biomasse et du sol.")
+                "dans chaque zone, à partir des cartes satellites de la biomasse et du sol.")
         p.y -= 0.01
-        p.tableau(["Classe et règle", "Carbone (t C / ha)", f"Surface {r['an1']} (ha)"], r["classes"],
-                  [0.55, 0.15, 0.15])
+        if plusieurs:
+            n = len(zones)
+            larg = 0.85 - 0.11 * n
+            lignes = [[(nom, regle)] + [z["carbone"].get(code, "") for z in zones]
+                      for code, nom, regle in c["classes"]
+                      if any(code in z["carbone"] for z in zones)]
+            p.tableau(["Classe et règle"] + [z["court"] for z in zones], lignes, [larg] + [0.11] * n)
+            p.texte("Valeurs en tonnes de carbone par hectare (t C / ha). Case vide : classe absente de la zone.",
+                    taille=9, couleur=ENCRE2)
+        else:
+            z = zones[0]
+            lignes = [[(nom, regle), z["carbone"][code], z["surface"][code]]
+                      for code, nom, regle in c["classes"] if code in z["carbone"]]
+            p.tableau(["Classe et règle", "Carbone (t C / ha)", f"Surface {c['an1']} (ha)"], lignes,
+                      [0.55, 0.15, 0.15])
         p.sous_titre("Ce qu'il faut savoir sur ces classes")
         for s in ("Les savanes, les champs et les villages sont réunis dans une seule classe : les données gratuites "
                   "ne permettent pas de les séparer de façon fiable.",
@@ -219,15 +245,16 @@ def creer_pdf(chemin, r):
             p.texte(s, puce=True)
         p.fin(pied)
 
-        # 6. methode et limites
+        # 5. methode et limites
         p = Page(pdf)
         p.surtitre("Méthode")
         p.titre("Comment ces chiffres ont été calculés")
         etapes = [
             ("1. La carte de la forêt", "Des images satellites (Hansen, Université du Maryland, 30 mètres) montrent "
              "pour chaque carré de 30 mètres s'il y avait de la forêt en 2000 et l'année où elle a été coupée."),
-            ("2. Le carbone de chaque type de terrain", f"Le carbone des arbres vient {r['bio_texte']}. Le carbone des racines et du bois mort est calculé avec "
-             "les règles du GIEC. Le carbone du sol vient de SoilGrids, une carte mondiale des sols."),
+            ("2. Le carbone de chaque type de terrain", f"Le carbone des arbres vient {c['bio_texte']}. Le carbone "
+             "des racines et du bois mort est calculé avec les règles du GIEC. Le carbone du sol vient de SoilGrids, "
+             "une carte mondiale des sols."),
             ("3. Le calcul avec InVEST", "InVEST Carbon, un logiciel gratuit de l'Université de Stanford, multiplie "
              "la surface de chaque type de terrain par son carbone, au début puis à la fin de la période. La "
              "différence donne le carbone perdu."),
@@ -236,17 +263,17 @@ def creer_pdf(chemin, r):
             p.sous_titre(t)
             p.texte(s)
         p.sous_titre("Les limites à connaître")
-        for s in (f"La biomasse est celle de {r['bio_an']}, utilisée pour toute la période.",
+        for s in (f"La biomasse est celle de {c['bio_an']}, utilisée pour toute la période.",
                   "Le sol n'est compté que sur les 30 premiers centimètres.",
                   "Les coupes plus petites qu'un carré de 30 mètres ne sont pas vues.",
                   "Une perte vue par satellite n'est pas toujours une coupe humaine : chablis, feux ou rivières qui "
                   "changent de lit sont aussi comptés.",
-                  "La limite de la zone vient d'OpenStreetMap et peut différer un peu de la limite officielle.",
+                  "Les limites des zones viennent d'OpenStreetMap et peuvent différer un peu des limites officielles.",
                   "Pour vendre des crédits carbone, des mesures de terrain restent nécessaires."):
             p.texte(s, puce=True)
         p.sous_titre("Sources")
-        p.texte(f"Hansen et al., Global Forest Change v1.12. {r['bio_source']} "
+        p.texte(f"Hansen et al., Global Forest Change v1.12. {c['bio_source']} "
                 "ISRIC SoilGrids 2.0. Natural Capital Project, InVEST Carbon Storage and Sequestration. "
-                "Limite : © les contributeurs d'OpenStreetMap.", taille=9.5, couleur=ENCRE2)
+                "Limites : © les contributeurs d'OpenStreetMap.", taille=9.5, couleur=ENCRE2)
         p.fin(pied)
     return chemin

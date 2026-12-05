@@ -180,8 +180,8 @@ def _lire_hansen(couche, bornes):
     return arr[0], tr, crs
 
 
-def preparer_foret(zone, don, fin):
-    """Cartes d'occupation du sol 2000 et <fin>, annee de perte, pertes annuelles."""
+def preparer_foret(zone, don, debut, fin):
+    """Cartes d'occupation du sol <debut> et <fin>, annee de perte, pertes annuelles de debut+1 a fin."""
     x0, y0, x1, y1 = zone.total_bounds
     bornes = (x0 - 0.01, y0 - 0.01, x1 + 0.01, y1 + 0.01)
     cy, cx = (y0 + y1) / 2, (x0 + x1) / 2
@@ -198,15 +198,19 @@ def preparer_foret(zone, don, fin):
     c0[masque == 2] = 4
     c0[~dedans | (masque == 0)] = 0
     perte_ok = (perte > 0) & (perte <= fin - 2000)
+    deja = (perte > 0) & (perte <= debut - 2000)
     c1 = c0.copy()
     c1[perte_ok & (c0 == 1)] = 5
     c1[perte_ok & (c0 == 2)] = 6
+    cd = c0.copy()
+    cd[deja & (c0 == 1)] = 5
+    cd[deja & (c0 == 2)] = 6
 
     lat = tr.f + (np.arange(tc.shape[0]) + 0.5) * tr.e
     aire = (abs(tr.a) * 111320) * (abs(tr.e) * 111320) * np.cos(np.radians(lat)) / 1e4
     poids = np.broadcast_to(aire[:, None], tc.shape)[dedans]
-    ha = np.bincount(perte[dedans], weights=poids, minlength=25)[1:fin - 1999]
-    pd.DataFrame({"annee": range(2001, fin + 1), "hectares_perdus": ha}).to_csv(
+    ha = np.bincount(perte[dedans], weights=poids, minlength=25)[debut - 1999:fin - 1999]
+    pd.DataFrame({"annee": range(debut + 1, fin + 1), "hectares_perdus": ha}).to_csv(
         don / "pertes_annuelles.csv", index=False)
 
     def ecrire(arr, nom):
@@ -220,7 +224,7 @@ def preparer_foret(zone, don, fin):
             f.write(out, 1)
         return out
 
-    ecrire(c0, "occupation_sol_2000.tif")
+    ecrire(cd, f"occupation_sol_{debut}.tif")
     classes = ecrire(c1, f"occupation_sol_{fin}.tif")
     annee = ecrire(np.where(dedans & perte_ok, perte, 0).astype(np.uint8), "annee_perte.tif")
     return classes, annee
