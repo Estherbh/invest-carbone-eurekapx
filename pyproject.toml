@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "invest-carbone-eurekapx"
-version = "0.1.0"
+version = "0.2.0"
 description = "Analyse carbone automatique d'une zone avec InVEST Carbon, cartes et rapport PDF en francais (Eureka.Px)"
 dependencies = [
   "natcap.invest>=3.19.0",

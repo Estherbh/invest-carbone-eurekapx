@@ -8,6 +8,10 @@
 """
 import datetime
 import logging
+import os
+import re
+import shutil
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -220,7 +224,47 @@ def execute(args):
         situation=f["carte_situation"], carte_stock=f["carte_stock"], carte_pertes=f["carte_pertes"],
         graphique=f["graphique"]))
     LOGGER.info("Terminé. Rapport : %s", f["rapport"])
+    livrer(nom, f)
     return file_registry.registry
+
+
+def dossier_telechargements():
+    """Dossier Téléchargements de l'utilisateur (même s'il a été déplacé, par exemple dans OneDrive)."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class GUID(ctypes.Structure):
+                _fields_ = [("a", wintypes.DWORD), ("b", wintypes.WORD), ("c", wintypes.WORD), ("d", ctypes.c_ubyte * 8)]
+
+            g = GUID(0x374DE290, 0x123F, 0x4565, (ctypes.c_ubyte * 8)(0x91, 0x64, 0x39, 0xC4, 0x92, 0x5E, 0x46, 0x7B))
+            chemin = ctypes.c_wchar_p()
+            if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(g), 0, None, ctypes.byref(chemin)) == 0:
+                d = Path(chemin.value)
+                ctypes.windll.ole32.CoTaskMemFree(chemin)
+                return d
+        except Exception:
+            pass
+    return Path.home() / "Downloads"
+
+
+def livrer(nom, f):
+    """Copie le rapport et les cartes dans Téléchargements/Carbone <zone>, puis les ouvre."""
+    propre = re.sub(r'[<>:"/\\|?*]', " ", nom).strip()
+    dest = dossier_telechargements() / f"Carbone {propre}"
+    try:
+        (dest / "cartes").mkdir(parents=True, exist_ok=True)
+        pdf = dest / f"Rapport carbone {propre}.pdf"
+        shutil.copy2(f["rapport"], pdf)
+        for cle in ("carte_situation", "carte_stock", "carte_pertes", "graphique"):
+            shutil.copy2(f[cle], dest / "cartes" / Path(f[cle]).name)
+        LOGGER.info("Rapport et cartes copiés dans : %s", dest)
+        if sys.platform == "win32":
+            os.startfile(dest)
+            os.startfile(pdf)
+    except Exception as e:  # la copie est un confort : le rapport reste dans le dossier de travail
+        LOGGER.warning("Copie dans Téléchargements impossible : %s", e)
 
 
 @validation.invest_validator

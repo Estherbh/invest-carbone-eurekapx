@@ -35,7 +35,9 @@ Remplissez quatre champs, puis cliquez sur **Run** :
 * **Année de fin** : de 2001 à 2024. L'analyse va de 2000 à cette année.
 * **Auteur des cartes** : votre nom ou celui de votre organisation.
 
-Le rapport `rapport_carbone.pdf` et les cartes (dossier `cartes`) se trouvent dans le dossier de résultats.
+À la fin, le plugin crée tout seul un dossier **Carbone (nom de la zone)** dans vos Téléchargements, avec le
+rapport PDF et les cartes, puis il ouvre ce dossier et le rapport. Les fichiers techniques restent dans le
+dossier de résultats choisi dans Workspace Directory.
 
 ## Sources
 
