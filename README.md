@@ -36,9 +36,9 @@ Remplissez ces champs, puis cliquez sur **Run** :
   trouvé est écrit dans le journal (Log) et sert de titre aux cartes.
   Pour comparer plusieurs zones dans un seul rapport, séparez-les par des virgules :
   « Upemba, Salonga, Virunga » (5 zones au plus).
-* **Année de début** : de 2000 à 2023. Mettez 2000 pour la période la plus longue.
-* **Année de fin** : de 2001 à 2024, après l'année de début. Exemple : début 2022 et fin 2024 pour les
-  pertes de 2023 et 2024. Écrivez une seule année par case (« 2022 », pas « 2022 à 2024 »).
+* **Année de début** : de 2000 à 2024. Mettez 2000 pour la période la plus longue.
+* **Année de fin** : de 2001 à 2025, après l'année de début. Exemple : début 2023 et fin 2025 pour les
+  pertes de 2024 et 2025. Écrivez une seule année par case (« 2022 », pas « 2022 à 2024 »).
 * **Auteur des cartes** : votre nom ou celui de votre organisation.
 
 À la fin, le plugin crée tout seul un dossier **Carbone (nom de la zone)** dans vos Téléchargements, avec le
@@ -47,7 +47,7 @@ dossier de résultats choisi dans Workspace Directory.
 
 ## Sources
 
-* Hansen et al., Global Forest Change v1.12 (Université du Maryland)
+* Hansen et al., Global Forest Change v1.13 (Université du Maryland)
 * ESA Climate Change Initiative, Biomass v7.0 (2020). Si son serveur ne répond pas : biomasse WHRC 2000 (Global Forest Watch)
 * ISRIC SoilGrids 2.0
 * Natural Capital Project, InVEST Carbon Storage and Sequestration

@@ -58,16 +58,16 @@ MODEL_SPEC = spec.ModelSpec(
             fields=[]),
         spec.IntegerInput(
             id="annee_debut",
-            name=gettext("Année de début (2000 à 2023)"),
+            name=gettext("Année de début (2000 à 2024)"),
             about=gettext("Le début de la période étudiée. Mettez 2000 pour la période la plus longue. Exemple : "
-                          "début 2022 et fin 2024 pour les pertes de 2023 et 2024."),
-            expression="(value >= 2000) & (value <= 2023)"),
+                          "début 2023 et fin 2025 pour les pertes de 2024 et 2025."),
+            expression="(value >= 2000) & (value <= 2024)"),
         spec.IntegerInput(
             id="annee_fin",
-            name=gettext("Année de fin (2001 à 2024)"),
-            about=gettext("La fin de la période étudiée, après l'année de début. Mettez 2024 pour aller le plus "
+            name=gettext("Année de fin (2001 à 2025)"),
+            about=gettext("La fin de la période étudiée, après l'année de début. Mettez 2025 pour aller le plus "
                           "loin possible."),
-            expression="(value >= 2001) & (value <= 2024)"),
+            expression="(value >= 2001) & (value <= 2025)"),
         spec.StringInput(
             id="auteur",
             name=gettext("Auteur des cartes"),

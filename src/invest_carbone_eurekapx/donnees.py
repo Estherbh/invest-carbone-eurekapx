@@ -2,7 +2,7 @@
 
 Sources gratuites et sans compte :
 - limite : OpenStreetMap (Nominatim) ou fichier fourni par l'utilisateur
-- foret et coupes : Hansen Global Forest Change v1.12 (30 m)
+- foret et coupes : Hansen Global Forest Change v1.13 (30 m)
 - biomasse : ESA CCI Biomass v7.0 (2020, 100 m)
 - sol : SoilGrids 2.0 (ISRIC), carbone organique 0 a 30 cm
 """
@@ -28,8 +28,8 @@ from shapely.geometry import shape
 
 LOGGER = logging.getLogger(__name__)
 AGENT = {"User-Agent": "invest-carbone-eurekapx/0.1 (InVEST plugin)"}
-HANSEN = ("/vsicurl/https://storage.googleapis.com/earthenginepartners-hansen/GFC-2024-v1.12/"
-          "Hansen_GFC-2024-v1.12_{}_{}.tif")
+HANSEN = ("/vsicurl/https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/"
+          "Hansen_GFC-2025-v1.13_{}_{}.tif")
 BIOMASSE = ("/vsicurl/https://dap.ceda.ac.uk/neodc/esacci/biomass/data/agb/maps/v7.0/geotiff/2020/"
             "{}_ESACCI-BIOMASS-L4-AGB-MERGED-100m-2020-fv7.0.tif")
 SOILGRIDS = "https://maps.isric.org/mapserv?map=/map/ocs.map"
@@ -209,7 +209,7 @@ def preparer_foret(zone, don, debut, fin):
     lat = tr.f + (np.arange(tc.shape[0]) + 0.5) * tr.e
     aire = (abs(tr.a) * 111320) * (abs(tr.e) * 111320) * np.cos(np.radians(lat)) / 1e4
     poids = np.broadcast_to(aire[:, None], tc.shape)[dedans]
-    ha = np.bincount(perte[dedans], weights=poids, minlength=25)[debut - 1999:fin - 1999]
+    ha = np.bincount(perte[dedans], weights=poids, minlength=26)[debut - 1999:fin - 1999]
     pd.DataFrame({"annee": range(debut + 1, fin + 1), "hectares_perdus": ha}).to_csv(
         don / "pertes_annuelles.csv", index=False)
 

@@ -26,7 +26,7 @@ SOURCE_BIO = "biomasse ESA CCI 2020"  # remplace par modele.py selon la source u
 
 
 def _sources():
-    return (f"Sources : InVEST Carbon ; Hansen Global Forest Change v1.12 ; {SOURCE_BIO} ; sols SoilGrids 2.0 ; "
+    return (f"Sources : InVEST Carbon ; Hansen Global Forest Change v1.13 ; {SOURCE_BIO} ; sols SoilGrids 2.0 ; "
             "limite © les contributeurs d'OpenStreetMap.")
 
 
@@ -145,7 +145,7 @@ def graphique_annuel(csv, nom, auteur, date, sortie):
     ax.set_title(f"Forêt perdue chaque année, {nom}", loc="left", fontsize=15, fontweight="bold", color=ENCRE, pad=22)
     ax.text(0, 1.03, "Surface de couvert arboré perdue (Hansen Global Forest Change, 30 m)", transform=ax.transAxes,
             fontsize=10, color=ENCRE2)
-    ax.set_xticks(df.annee[::2])
+    ax.set_xticks(df.annee[::1 if len(df) <= 12 else 2])
     ax.text(0, -0.2, f"Réalisation : {auteur}, {date}", transform=ax.transAxes, fontsize=8.5, color=ENCRE,
             fontweight="bold")
     return _enregistrer(fig, sortie)

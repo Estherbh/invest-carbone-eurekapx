@@ -272,7 +272,7 @@ def creer_pdf(chemin, c, zones):
                   "Pour vendre des crédits carbone, des mesures de terrain restent nécessaires."):
             p.texte(s, puce=True)
         p.sous_titre("Sources")
-        p.texte(f"Hansen et al., Global Forest Change v1.12. {c['bio_source']} "
+        p.texte(f"Hansen et al., Global Forest Change v1.13. {c['bio_source']} "
                 "ISRIC SoilGrids 2.0. Natural Capital Project, InVEST Carbon Storage and Sequestration. "
                 "Limites : © les contributeurs d'OpenStreetMap.", taille=9.5, couleur=ENCRE2)
         p.fin(pied)
