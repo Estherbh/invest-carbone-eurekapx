@@ -3,6 +3,35 @@
 Ce plugin ajoute à InVEST un modèle qui fait toute une analyse carbone à partir du simple nom d'une zone
 (parc national, province, territoire). Il produit des cartes avec légende et un rapport PDF en français.
 
+## À quoi ça sert
+
+Une forêt garde du carbone dans ses arbres, ses racines, son bois mort et son sol. Quand on la coupe, une
+partie de ce carbone part dans l'air sous forme de CO₂, le gaz qui réchauffe le climat.
+
+Le plugin répond à trois questions sur une zone :
+
+1. **Combien de carbone la zone garde-t-elle ?** En millions de tonnes, au début et à la fin de la période.
+2. **Combien en a-t-elle perdu, et où ?** Le carbone perdu par les coupes de forêt, avec la carte des
+   endroits touchés et le CO₂ rejeté.
+3. **Quand la forêt a-t-elle été coupée ?** Les hectares perdus année par année, l'année la pire, et si
+   les pertes s'accélèrent ou ralentissent.
+
+Le rapport sert à présenter une aire protégée, appuyer un projet de conservation ou de reboisement,
+préparer une étude, un mémoire, un plaidoyer, ou comparer plusieurs zones entre elles.
+
+## Les données utilisées
+
+| Ce qu'on cherche | Donnée | Années |
+|---|---|---|
+| La limite de la zone | OpenStreetMap | actuelle |
+| Où est la forêt, où elle a été coupée et quand | Hansen Global Forest Change (Université du Maryland), carrés de 30 m | 2000 à 2025 |
+| Le carbone dans les arbres | Carte satellite de la biomasse (ESA, ou WHRC si le serveur de l'ESA ne répond pas) | 2020 ou 2000 |
+| Le carbone dans le sol | SoilGrids (ISRIC), 30 premiers centimètres | carte mondiale |
+| Le calcul | InVEST Carbon (Université de Stanford) | |
+
+Les années possibles viennent de la carte Hansen : elle commence en 2000 et s'arrête à 2025. Une nouvelle
+année est publiée une fois par an, quelques mois après la fin de l'année.
+
 ## Ce que fait le plugin
 
 1. Il trouve la limite de la zone dans OpenStreetMap (ou utilise votre propre fichier de limite).
