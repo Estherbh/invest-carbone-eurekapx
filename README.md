@@ -87,4 +87,15 @@ dossier de résultats choisi dans Workspace Directory.
 Les résultats sont des ordres de grandeur, utiles pour un rapport, une étude ou un projet. Pour vendre des
 crédits carbone, des mesures de terrain restent nécessaires.
 
+## Licence
+
+Ce projet est sous licence **PolyForm Noncommercial 1.0.0** (voir le fichier LICENSE.md).
+
+* Vous pouvez l'utiliser, le copier et le modifier gratuitement pour un usage non commercial : ONG,
+  associations, recherche, enseignement, études, usage personnel.
+* Vous ne pouvez pas le vendre, ni l'utiliser pour un service payant, sans l'accord écrit d'Eureka.Px.
+* Gardez la mention de l'autrice : Esther Bahati, Eureka.Px.
+
+Pour un usage commercial, écrivez via https://www.eurekapx.com.
+
 Réalisé par Eureka.Px.
