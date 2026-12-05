@@ -1,101 +1,102 @@
-# Carbone Eureka.Px : plugin InVEST
+# Carbone Eureka.Px: an InVEST plugin
 
-Ce plugin ajoute à InVEST un modèle qui fait toute une analyse carbone à partir du simple nom d'une zone
-(parc national, province, territoire). Il produit des cartes avec légende et un rapport PDF en français.
+This plugin adds a model to InVEST that runs a full carbon analysis from just the name of an area
+(national park, province, district). It produces maps with legends and a PDF report. The report and
+the maps are in French.
 
-## À quoi ça sert
+## What it is for
 
-Une forêt garde du carbone dans ses arbres, ses racines, son bois mort et son sol. Quand on la coupe, une
-partie de ce carbone part dans l'air sous forme de CO₂, le gaz qui réchauffe le climat.
+A forest stores carbon in its trees, roots, dead wood and soil. When it is cut, part of that carbon
+goes into the air as CO₂, the gas that warms the climate.
 
-Le plugin répond à trois questions sur une zone :
+The plugin answers three questions about an area:
 
-1. **Combien de carbone la zone garde-t-elle ?** En millions de tonnes, au début et à la fin de la période.
-2. **Combien en a-t-elle perdu, et où ?** Le carbone perdu par les coupes de forêt, avec la carte des
-   endroits touchés et le CO₂ rejeté.
-3. **Quand la forêt a-t-elle été coupée ?** Les hectares perdus année par année, l'année la pire, et si
-   les pertes s'accélèrent ou ralentissent.
+1. **How much carbon does the area store?** In millions of tonnes, at the start and at the end of the period.
+2. **How much has it lost, and where?** The carbon lost through forest clearing, with a map of the
+   affected places and the CO₂ released.
+3. **When was the forest cleared?** Hectares lost year by year, the worst year, and whether losses are
+   speeding up or slowing down.
 
-Le rapport sert à présenter une aire protégée, appuyer un projet de conservation ou de reboisement,
-préparer une étude, un mémoire, un plaidoyer, ou comparer plusieurs zones entre elles.
+The report helps to present a protected area, support a conservation or reforestation project,
+prepare a study, a thesis or an advocacy document, or compare several areas.
 
-## Les données utilisées
+## Data used
 
-| Ce qu'on cherche | Donnée | Années |
+| What we look for | Data | Years |
 |---|---|---|
-| La limite de la zone | OpenStreetMap | actuelle |
-| Où est la forêt, où elle a été coupée et quand | Hansen Global Forest Change (Université du Maryland), carrés de 30 m | 2000 à 2025 |
-| Le carbone dans les arbres | Carte satellite de la biomasse (ESA, ou WHRC si le serveur de l'ESA ne répond pas) | 2020 ou 2000 |
-| Le carbone dans le sol | SoilGrids (ISRIC), 30 premiers centimètres | carte mondiale |
-| Le calcul | InVEST Carbon (Université de Stanford) | |
+| The area boundary | OpenStreetMap | current |
+| Where the forest is, where and when it was cleared | Hansen Global Forest Change (University of Maryland), 30 m pixels | 2000 to 2025 |
+| Carbon in trees | Satellite biomass map (ESA, or WHRC if the ESA server does not respond) | 2020 or 2000 |
+| Carbon in soil | SoilGrids (ISRIC), top 30 centimetres | global map |
+| The calculation | InVEST Carbon (Stanford University) | |
 
-Les années possibles viennent de la carte Hansen : elle commence en 2000 et s'arrête à 2025. Une nouvelle
-année est publiée une fois par an, quelques mois après la fin de l'année.
+The possible years come from the Hansen map: it starts in 2000 and ends in 2025. A new year is
+published once a year, a few months after the year ends.
 
-## Ce que fait le plugin
+## What the plugin does
 
-1. Il trouve la limite de la zone dans OpenStreetMap (ou utilise votre propre fichier de limite).
-2. Il télécharge la carte de la forêt et des coupes année par année (Hansen Global Forest Change, 30 m).
-3. Il mesure le carbone de chaque type de terrain dans la zone (biomasse par satellite et sols SoilGrids).
-4. Il lance le modèle InVEST Carbon : carbone au début, à la fin, carbone perdu.
-5. Il fait les cartes (carbone gardé, carbone perdu, situation), le graphique des pertes par année et le rapport PDF.
+1. It finds the area boundary in OpenStreetMap (or uses your own boundary file).
+2. It downloads the map of forest and year-by-year clearing (Hansen Global Forest Change, 30 m).
+3. It measures the carbon of each land type in the area (satellite biomass and SoilGrids soils).
+4. It runs the InVEST Carbon model: carbon at the start, at the end, and carbon lost.
+5. It makes the maps (carbon stored, carbon lost, location), the chart of losses per year and the PDF report.
 
-Toutes les données sont gratuites et sans compte.
+All data is free and needs no account.
 
-## Installer le plugin
+## Install the plugin
 
-1. Installez InVEST Workbench 3.21 ou plus récent.
-2. Dans InVEST, cliquez sur **Add a Plugin**, puis **Manual Install**.
-3. Choisissez **git URL** et collez ce lien :
+1. Install InVEST Workbench 3.21 or newer.
+2. In InVEST, click **Add a Plugin**, then **Manual Install**.
+3. Choose **git URL** and paste this link:
 
    ```
    https://github.com/Estherbh/invest-carbone-eurekapx.git
    ```
 
-4. Cochez la case d'acceptation, puis cliquez sur **Install**. L'installation prend quelques minutes.
-5. Le modèle **Carbone Eureka.Px (rapport automatique)** apparaît dans la liste des modèles.
+4. Tick the acceptance box, then click **Install**. Installation takes a few minutes.
+5. The model **Carbone Eureka.Px (rapport automatique)** appears in the list of models.
 
-## Utiliser le plugin
+## Use the plugin
 
-Remplissez ces champs, puis cliquez sur **Run** :
+Fill in these fields, then click **Run**:
 
-* **Workspace Directory** : le dossier où seront rangés les résultats.
-* **Nom de la zone** : par exemple « Parc national de Kahuzi-Biega », « Nord-Kivu » ou « Territoire de Beni ».
-  Les fautes de frappe sont tolérées : « Kahuzi Biga » ou « Salonnga » sont retrouvés. Le nom officiel
-  trouvé est écrit dans le journal (Log) et sert de titre aux cartes.
-  Pour comparer plusieurs zones dans un seul rapport, séparez-les par des virgules :
-  « Upemba, Salonga, Virunga » (5 zones au plus).
-* **Année de début** : de 2000 à 2024. Mettez 2000 pour la période la plus longue.
-* **Année de fin** : de 2001 à 2025, après l'année de début. Exemple : début 2023 et fin 2025 pour les
-  pertes de 2024 et 2025. Écrivez une seule année par case (« 2022 », pas « 2022 à 2024 »).
-* **Auteur des cartes** : votre nom ou celui de votre organisation.
+* **Workspace Directory**: the folder where the results will be saved.
+* **Nom de la zone** (area name): for example "Parc national de Kahuzi-Biega", "Nord-Kivu" or
+  "Territoire de Beni". Typos are tolerated: "Kahuzi Biga" or "Salonnga" are found. The official name
+  found is written in the Log and used as the map title.
+  To compare several areas in one report, separate them with commas:
+  "Upemba, Salonga, Virunga" (5 areas at most).
+* **Année de début** (start year): 2000 to 2024. Use 2000 for the longest period.
+* **Année de fin** (end year): 2001 to 2025, after the start year. Example: start 2023 and end 2025
+  for the losses of 2024 and 2025. Write one year per box ("2022", not "2022 to 2024").
+* **Auteur des cartes** (map author): your name or your organization's name.
 
-À la fin, le plugin crée tout seul un dossier **Carbone (nom de la zone)** dans vos Téléchargements, avec le
-rapport PDF et les cartes, puis il ouvre ce dossier et le rapport. Les fichiers techniques restent dans le
-dossier de résultats choisi dans Workspace Directory.
+At the end, the plugin creates a folder **Carbone (area name)** in your Downloads, with the PDF report
+and the maps, then opens the folder and the report. Technical files stay in the results folder chosen
+in Workspace Directory.
 
 ## Sources
 
-* Hansen et al., Global Forest Change v1.13 (Université du Maryland)
-* ESA Climate Change Initiative, Biomass v7.0 (2020). Si son serveur ne répond pas : biomasse WHRC 2000 (Global Forest Watch)
+* Hansen et al., Global Forest Change v1.13 (University of Maryland)
+* ESA Climate Change Initiative, Biomass v7.0 (2020). If its server does not respond: WHRC biomass 2000 (Global Forest Watch)
 * ISRIC SoilGrids 2.0
 * Natural Capital Project, InVEST Carbon Storage and Sequestration
-* Limites : © les contributeurs d'OpenStreetMap
+* Boundaries: © OpenStreetMap contributors
 
-## Limites
+## Limits
 
-Les résultats sont des ordres de grandeur, utiles pour un rapport, une étude ou un projet. Pour vendre des
-crédits carbone, des mesures de terrain restent nécessaires.
+The results are orders of magnitude, useful for a report, a study or a project. To sell carbon
+credits, field measurements are still needed.
 
-## Licence
+## License
 
-Ce projet est sous licence **PolyForm Noncommercial 1.0.0** (voir le fichier LICENSE.md).
+This project is licensed under **PolyForm Noncommercial 1.0.0** (see LICENSE.md).
 
-* Vous pouvez l'utiliser, le copier et le modifier gratuitement pour un usage non commercial : ONG,
-  associations, recherche, enseignement, études, usage personnel.
-* Vous ne pouvez pas le vendre, ni l'utiliser pour un service payant, sans l'accord écrit d'Eureka.Px.
-* Gardez la mention de l'autrice : Esther Bahati, Eureka.Px.
+* You may use, copy and modify it free of charge for noncommercial purposes: NGOs, associations,
+  research, teaching, studies, personal use.
+* You may not sell it, or use it for a paid service, without written permission from Eureka.Px.
+* Keep the author credit: Esther Bahati, Eureka.Px.
 
-Pour un usage commercial, écrivez via https://www.eurekapx.com.
+For commercial use, get in touch via https://www.eurekapx.com.
 
-Réalisé par Eureka.Px.
+Made by Eureka.Px.
