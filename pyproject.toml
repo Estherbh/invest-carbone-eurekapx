@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "invest-carbone-eurekapx"
+version = "0.1.0"
+description = "Analyse carbone automatique d'une zone avec InVEST Carbon, cartes et rapport PDF en francais (Eureka.Px)"
+dependencies = [
+  "natcap.invest>=3.19.0",
+  "geopandas",
+  "rasterio",
+  "matplotlib",
+  "requests",
+  "scipy",
+  "shapely",
+]
+
+[tool.natcap.invest]
+api_version = "v1"
+package_name = "invest_carbone_eurekapx"
+conda_dependencies = [
+  "python==3.13",
+  "gdal<3.11",
+  "geotiff>=1.7.3",
+  "natcap.invest>=3.19.0",
+  "geopandas",
+  "rasterio",
+  "matplotlib",
+  "requests",
+  "scipy",
+  "shapely",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
